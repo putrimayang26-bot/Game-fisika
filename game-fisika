@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fisika Lab Quest - Dimensi, AP & Notasi Ilmiah</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        @keyframes pulse-slow {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+        .animate-pulse-slow {
+            animation: pulse-slow 3s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen font-sans antialiased bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-800 via-slate-900 to-black flex flex-col justify-between">
+
+    <!-- Header Navigation -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50 px-4 py-3">
+        <div class="max-w-5xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="showScreen('screen-main-menu')">
+                <div class="bg-cyan-500 text-slate-900 p-2.5 rounded-xl shadow-lg shadow-cyan-500/20 font-black text-xl">
+                    <i class="fa-solid font-black fa-flask-vial"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg md:text-xl tracking-tight text-white flex items-center gap-2">
+                        Fisika <span class="text-cyan-400">Lab Quest</span>
+                    </h1>
+                    <p class="text-xs text-slate-400 hidden sm:block">Kelas 10 SMA • Dimensi, AP & Notasi Ilmiah</p>
+                </div>
+            </div>
+
+            <!-- Global Score & Controls -->
+            <div class="flex items-center space-x-3">
+                <button onclick="openMaterialModal()" class="px-3 py-1.5 text-xs sm:text-sm bg-slate-800 hover:bg-slate-700 text-cyan-300 rounded-lg border border-cyan-500/30 flex items-center gap-2 transition">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span class="hidden sm:inline">Materi & Rumus</span>
+                </button>
+
+                <div class="bg-slate-800/90 border border-slate-700 rounded-lg px-3 py-1.5 flex items-center gap-2">
+                    <i class="fa-solid fa-star text-amber-400 text-sm"></i>
+                    <span id="global-score" class="font-bold text-amber-400 text-sm md:text-base">0</span>
+                    <span class="text-xs text-slate-400">XP</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-5xl w-full mx-auto p-4 flex-grow flex flex-col justify-center">
+
+        <!-- SCREEN: MAIN MENU -->
+        <div id="screen-main-menu" class="space-y-6">
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-700 p-6 md:p-10 shadow-2xl">
+                <div class="absolute -right-10 -bottom-10 opacity-15 text-white pointer-events-none">
+                    <i class="fa-solid fa-atom text-[240px]"></i>
+                </div>
+                <div class="relative z-10 max-w-2xl space-y-4">
+                    <span class="bg-cyan-400/20 text-cyan-200 text-xs uppercase font-bold px-3 py-1 rounded-full border border-cyan-300/30">
+                        Modul 1: Hakikat Fisika & Pengukuran
+                    </span>
+                    <h2 class="text-2xl md:text-4xl font-extrabold text-white leading-tight">
+                        Uji Kemampuan Fisika Sainsmu di Laboratorium Interaktif!
+                    </h2>
+                    <p class="text-cyan-100 text-sm md:text-base leading-relaxed">
+                        Selesaikan tantangan dimensi besaran, kuasai aturan angka penting, dan ubah nilai ekstrem dengan notasi ilmiah untuk menjadi **Sains Master**!
+                    </p>
+                    <div class="pt-2 flex flex-wrap gap-3">
+                        <button onclick="startLevel(1)" class="px-6 py-3 bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold rounded-xl shadow-lg transition transform hover:-translate-y-0.5 flex items-center gap-2">
+                            <i class="fa-solid fa-play"></i> Mulai Petualangan
+                        </button>
+                        <button onclick="openMaterialModal()" class="px-5 py-3 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-xl border border-white/20 transition backdrop-blur flex items-center gap-2">
+                            <i class="fa-solid fa-graduation-cap"></i> Pelajari Materi
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Level Selection Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <!-- Level 1 Card -->
+                <div onclick="startLevel(1)" class="group bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 hover:border-cyan-500/50 rounded-2xl p-5 cursor-pointer transition-all duration-300 hover:shadow-xl hover:shadow-cyan-500/10 flex flex-col justify-between">
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-start">
+                            <div class="w-12 h-12 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center text-xl font-bold group-hover:scale-110 transition">
+                                <i class="fa-solid fa-ruler-combined"></i>
+                            </div>
+                            <span class="text-xs font-semibold px-2.5 py-1 bg-cyan-500/20 text-cyan-300 rounded-md">Level 1</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-white group-hover:text-cyan-400 transition">Master Dimensi</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Pahami dimensi besaran pokok ([M], [L], [T]) dan tentukan analisis dimensi besaran turunan.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-700/50 flex justify-between items-center text-xs text-slate-400">
+                        <span>5 Tantangan</span>
+                        <span id="star-lvl-1" class="text-amber-400"><i class="fa-regular fa-star"></i><i class="fa-regular fa-star"></i><i class="fa-regular fa-star"></i></span>
+                    </div>
+                </div>
+
+                <!-- Level 2 Card -->
+                <div onclick="startLevel(2)" class="group bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 hover:border-emerald-500/50 rounded-2xl p-5 cursor-pointer transition-all duration-300 hover:shadow-xl hover:shadow-emerald-500/10 flex flex-col justify-between">
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-start">
+                            <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xl font-bold group-hover:scale-110 transition">
+                                <i class="fa-solid fa-calculator"></i>
+                            </div>
+                            <span class="text-xs font-semibold px-2.5 py-1 bg-emerald-500/20 text-emerald-300 rounded-md">Level 2</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-white group-hover:text-emerald-400 transition">Detektif Angka Penting</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Hitung jumlah Angka Penting (AP) & kuasai operasi penjumlahan/perkalian bernilai presisi.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-700/50 flex justify-between items-center text-xs text-slate-400">
+                        <span>5 Tantangan</span>
+                        <span id="star-lvl-2" class="text-amber-400"><i class="fa-regular fa-star"></i><i class="fa-regular fa-star"></i><i class="fa-regular fa-star"></i></span>
+                    </div>
+                </div>
+
+                <!-- Level 3 Card -->
+                <div onclick="startLevel(3)" class="group bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 hover:border-purple-500/50 rounded-2xl p-5 cursor-pointer transition-all duration-300 hover:shadow-xl hover:shadow-purple-500/10 flex flex-col justify-between">
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-start">
+                            <div class="w-12 h-12 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center text-xl font-bold group-hover:scale-110 transition">
+                                <i class="fa-solid fa-square-root-variable"></i>
+                            </div>
+                            <span class="text-xs font-semibold px-2.5 py-1 bg-purple-500/20 text-purple-300 rounded-md">Level 3</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-white group-hover:text-purple-400 transition">Lab Notasi Ilmiah</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Konversi angka makro & mikro ke dalam bentuk eksponen standar a × 10ⁿ.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-700/50 flex justify-between items-center text-xs text-slate-400">
+                        <span>5 Tantangan</span>
+                        <span id="star-lvl-3" class="text-amber-400"><i class="fa-regular fa-star"></i><i class="fa-regular fa-star"></i><i class="fa-regular fa-star"></i></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Boss Challenge -->
+            <div onclick="startLevel(4)" class="relative cursor-pointer group bg-gradient-to-r from-amber-950/40 via-slate-800 to-slate-800 border border-amber-500/30 hover:border-amber-500/80 rounded-2xl p-6 transition-all shadow-lg hover:shadow-amber-500/10 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-center space-x-4">
+                    <div class="w-14 h-14 rounded-2xl bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center text-2xl group-hover:rotate-12 transition">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-lg font-bold text-amber-300">Tantangan Akhir: Ujian Penyelamatan Lab</h3>
+                            <span class="bg-amber-500/20 text-amber-300 text-[10px] uppercase font-bold px-2 py-0.5 rounded">Campuran</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">Uji kecepatan & ketelitianmu menggabungkan ketiga topik sekaligus dengan batas waktu!</p>
+                    </div>
+                </div>
+                <button class="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm rounded-xl transition whitespace-nowrap shadow-md">
+                    Tantang Sekarang <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- SCREEN: GAMEPLAY -->
+        <div id="screen-gameplay" class="hidden space-y-6">
+            <!-- Game Info Bar -->
+            <div class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-4 flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <button onclick="showScreen('screen-main-menu')" class="w-9 h-9 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-300 flex items-center justify-center transition" title="Kembali ke Menu Utama">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <div>
+                        <span id="game-level-badge" class="text-[10px] uppercase font-extrabold px-2 py-0.5 bg-cyan-500/20 text-cyan-300 rounded border border-cyan-500/30">LEVEL 1</span>
+                        <h2 id="game-level-title" class="text-base font-bold text-white">Master Dimensi</h2>
+                    </div>
+                </div>
+
+                <!-- Timer / Streak / Progress -->
+                <div class="flex items-center space-x-4">
+                    <!-- Progress Bar -->
+                    <div class="hidden sm:block text-right">
+                        <div class="text-xs text-slate-400 mb-1">Pertanyaan <span id="current-q-num" class="text-white font-bold">1</span> dari <span id="total-q-num" class="text-white font-bold">5</span></div>
+                        <div class="w-28 bg-slate-700 h-2 rounded-full overflow-hidden">
+                            <div id="progress-bar-fill" class="bg-cyan-400 h-full w-0 transition-all duration-300"></div>
+                        </div>
+                    </div>
+
+                    <!-- Timer (Visible in Boss Level) -->
+                    <div id="timer-box" class="hidden flex items-center gap-1.5 px-3 py-1 bg-red-950/60 border border-red-500/40 rounded-lg text-red-400 font-mono font-bold text-sm">
+                        <i class="fa-solid fa-stopwatch animate-pulse"></i>
+                        <span id="timer-count">60s</span>
+                    </div>
+
+                    <!-- Streak -->
+                    <div class="flex items-center gap-1 px-3 py-1 bg-amber-500/10 border border-amber-500/30 rounded-lg text-amber-400 font-bold text-xs sm:text-sm">
+                        <i class="fa-solid fa-fire"></i>
+                        <span id="streak-count">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="bg-slate-800/90 border border-slate-700 rounded-3xl p-6 md:p-8 shadow-2xl space-y-6 relative overflow-hidden">
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center text-xs font-semibold text-cyan-400 uppercase tracking-wider">
+                        <span id="question-category">Dimensi Fisika</span>
+                        <span class="text-slate-400" id="question-difficulty"><i class="fa-solid fa-signal text-amber-400"></i> Sedang</span>
+                    </div>
+                    <h3 id="question-text" class="text-lg md:text-2xl font-extrabold text-white leading-snug">
+                        Memuat pertanyaan...
+                    </h3>
+                </div>
+
+                <!-- Visual Cue Box -->
+                <div id="question-context-box" class="hidden bg-slate-900/80 border border-slate-700 rounded-2xl p-4 text-center font-mono text-cyan-300 text-lg md:text-xl font-bold tracking-wide">
+                </div>
+
+                <!-- Options Grid -->
+                <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
+                </div>
+
+                <!-- Feedback Banner -->
+                <div id="feedback-card" class="hidden rounded-2xl p-4 border transition-all duration-300 space-y-2">
+                    <div class="flex items-center gap-2 font-bold text-sm md:text-base" id="feedback-title">
+                    </div>
+                    <p id="feedback-explanation" class="text-xs md:text-sm text-slate-300 leading-relaxed">
+                    </p>
+                    <button id="next-btn" onclick="nextQuestion()" class="mt-3 px-5 py-2.5 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold rounded-xl text-sm transition flex items-center gap-2">
+                        Lanjut Pertanyaan <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN: LEVEL COMPLETED RESULT -->
+        <div id="screen-result" class="hidden space-y-6 text-center max-w-lg mx-auto py-6">
+            <div class="bg-slate-800/90 border border-slate-700 rounded-3xl p-8 shadow-2xl space-y-6">
+                <div class="w-20 h-20 bg-amber-500/20 border-2 border-amber-400 rounded-full flex items-center justify-center text-4xl text-amber-400 mx-auto animate-pulse-slow">
+                    <i id="result-icon" class="fa-solid fa-trophy"></i>
+                </div>
+
+                <div class="space-y-2">
+                    <h2 class="text-2xl md:text-3xl font-extrabold text-white">Level Selesai!</h2>
+                    <p id="result-subtitle" class="text-slate-400 text-sm">Kerja bagus! Kamu menyelesaikan tantangan laboratorium ini.</p>
+                </div>
+
+                <!-- Stars Earned -->
+                <div class="flex justify-center gap-3 text-3xl text-amber-400" id="result-stars">
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
+                </div>
+
+                <!-- Score Stats -->
+                <div class="grid grid-cols-2 gap-3 bg-slate-900/80 p-4 rounded-2xl border border-slate-700 text-left">
+                    <div>
+                        <div class="text-xs text-slate-400">Akurasi Jawaban</div>
+                        <div id="result-accuracy" class="text-lg font-bold text-emerald-400">100%</div>
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-400">Bonus XP Diterima</div>
+                        <div id="result-xp" class="text-lg font-bold text-amber-400">+150 XP</div>
+                    </div>
+                </div>
+
+                <div class="pt-2 flex flex-col sm:flex-row gap-3">
+                    <button onclick="showScreen('screen-main-menu')" class="w-full py-3 bg-slate-700 hover:bg-slate-600 text-white font-bold rounded-xl transition text-sm">
+                        Menu Utama
+                    </button>
+                    <button id="retry-or-next-btn" onclick="retryLevel()" class="w-full py-3 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold rounded-xl transition text-sm">
+                        Main Lagi
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800 py-4 text-center text-xs text-slate-500">
+        <p>Fisika Lab Quest &copy; Modul Kurikulum Merdeka / K13 - Kelas 10 SMA</p>
+    </footer>
+
+    <!-- MODAL: MATERI & RANGKUMAN RUMUS -->
+    <div id="material-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 border-b border-slate-800 flex justify-between items-center bg-slate-900 sticky top-0 z-10">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-cyan-500/20 text-cyan-400 rounded-xl">
+                        <i class="fa-solid fa-book-bookmark"></i>
+                    </div>
+                    <h3 class="font-extrabold text-lg text-white">Panduan Materi & Rangkuman Fisika</h3>
+                </div>
+                <button onclick="closeMaterialModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Modal Tab Nav -->
+            <div class="flex border-b border-slate-800 bg-slate-950/50 px-6 text-sm font-semibold">
+                <button onclick="switchMaterialTab('tab-dimensi')" id="btn-tab-dimensi" class="py-3 px-4 text-cyan-400 border-b-2 border-cyan-400 transition">1. Dimensi</button>
+                <button onclick="switchMaterialTab('tab-ap')" id="btn-tab-ap" class="py-3 px-4 text-slate-400 hover:text-white transition">2. Angka Penting</button>
+                <button onclick="switchMaterialTab('tab-notasi')" id="btn-tab-notasi" class="py-3 px-4 text-slate-400 hover:text-white transition">3. Notasi Ilmiah</button>
+            </div>
+
+            <!-- Modal Content Body -->
+            <div class="p-6 overflow-y-auto space-y-6 text-sm text-slate-300 leading-relaxed">
+                
+                <!-- TAB 1: DIMENSI -->
+                <div id="tab-dimensi" class="space-y-4">
+                    <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700 space-y-2">
+                        <h4 class="font-bold text-cyan-300 text-base"><i class="fa-solid fa-cubes text-cyan-400 mr-2"></i>Dimensi Besaran Pokok</h4>
+                        <p class="text-xs text-slate-400">Dimensi menunjukkan bagaimana suatu besaran tersusun dari besaran-besaran pokok.</p>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 text-xs">
+                            <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-800"><span class="text-slate-400">Massa:</span> <b class="text-cyan-300">[M]</b></div>
+                            <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-800"><span class="text-slate-400">Panjang:</span> <b class="text-cyan-300">[L]</b></div>
+                            <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-800"><span class="text-slate-400">Waktu:</span> <b class="text-cyan-300">[T]</b></div>
+                            <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-800"><span class="text-slate-400">Arus Listrik:</span> <b class="text-cyan-300">[I]</b></div>
+                            <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-800"><span class="text-slate-400">Suhu:</span> <b class="text-cyan-300">[θ]</b></div>
+                            <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-800"><span class="text-slate-400">Jumlah Zat:</span> <b class="text-cyan-300">[N]</b></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700 space-y-2">
+                        <h4 class="font-bold text-cyan-300 text-base"><i class="fa-solid fa-code-fork text-cyan-400 mr-2"></i>Dimensi Besaran Turunan Populer</h4>
+                        <ul class="list-disc list-inside text-xs space-y-1.5 text-slate-300">
+                            <li><b>Kecepatan (v = s / t):</b> [L][T]⁻¹</li>
+                            <li><b>Percepatan (a = v / t):</b> [L][T]⁻²</li>
+                            <li><b>Gaya (F = m · a):</b> [M][L][T]⁻²</li>
+                            <li><b>Usaha / Energi (W = F · s):</b> [M][L]²[T]⁻²</li>
+                            <li><b>Tekanan (P = F / A):</b> [M][L]⁻¹[T]⁻²</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- TAB 2: ANGKA PENTING -->
+                <div id="tab-ap" class="hidden space-y-4">
+                    <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700 space-y-3">
+                        <h4 class="font-bold text-emerald-300 text-base"><i class="fa-solid fa-list-check text-emerald-400 mr-2"></i>Aturan Membilang Angka Penting (AP)</h4>
+                        <ol class="list-decimal list-inside text-xs space-y-2 text-slate-300">
+                            <li><b>Semua angka bukan nol adalah AP:</b> <code class="bg-slate-900 px-1.5 py-0.5 rounded text-emerald-300">245.6</code> = 4 AP.</li>
+                            <li><b>Angka nol di antara angka bukan nol adalah AP:</b> <code class="bg-slate-900 px-1.5 py-0.5 rounded text-emerald-300">3005</code> = 4 AP.</li>
+                            <li><b>Angka nol di sebelah kanan setelah tanda koma desimal adalah AP:</b> <code class="bg-slate-900 px-1.5 py-0.5 rounded text-emerald-300">4.500</code> = 4 AP.</li>
+                            <li><b>Angka nol di sebelah kiri angka bukan nol (sebelum/sesudah koma) BUKAN AP:</b> <code class="bg-slate-900 px-1.5 py-0.5 rounded text-emerald-300">0.0025</code> = 2 AP (yaitu angka 2 & 5).</li>
+                        </ol>
+                    </div>
+
+                    <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700 space-y-3">
+                        <h4 class="font-bold text-emerald-300 text-base"><i class="fa-solid fa-calculator text-emerald-400 mr-2"></i>Operasi Hitung Angka Penting</h4>
+                        <div class="text-xs space-y-2">
+                            <p>• <b>Penjumlahan / Pengurangan:</b> Hasilnya hanya boleh mengandung <b>1 angka taksiran/ragu-ragu</b> (desimal paling sedikit).</p>
+                            <p class="text-slate-400 pl-3">Contoh: 12.25 (2 desimal) + 1.3 (1 desimal) = 13.55 → dibulatkan jadi <b>13.6</b> (1 desimal).</p>
+                            <p>• <b>Perkalian / Pembagian:</b> Jumlah AP hasil akhir mengikuti <b>jumlah AP paling sedikit</b> dari angka yang dioperasikan.</p>
+                            <p class="text-slate-400 pl-3">Contoh: 2.5 (2 AP) × 1.25 (3 AP) = 3.125 → dibulatkan jadi <b>3.1</b> (2 AP).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: NOTASI ILMIAH -->
+                <div id="tab-notasi" class="hidden space-y-4">
+                    <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700 space-y-3">
+                        <h4 class="font-bold text-purple-300 text-base"><i class="fa-solid fa-infinity text-purple-400 mr-2"></i>Bentuk Standar Notasi Ilmiah</h4>
+                        <div class="p-3 bg-slate-900 text-center rounded-lg border border-slate-800 text-purple-300 font-mono font-bold text-base">
+                            a × 10<sup>n</sup>
+                        </div>
+                        <ul class="list-disc list-inside text-xs space-y-1.5 text-slate-300">
+                            <li><b>Syarat Nilai a:</b> Harus 1 ≤ a < 10 (harus satu angka bukan nol di depan koma).</li>
+                            <li><b>Pangkat n:</b> Merupakan bilangan bulat positif (untuk nilai besar) atau negatif (untuk nilai desimal sangat kecil).</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700 space-y-2">
+                        <h4 class="font-bold text-purple-300 text-base"><i class="fa-solid fa-lightbulb text-purple-400 mr-2"></i>Contoh Konversi</h4>
+                        <div class="text-xs space-y-2">
+                            <p>• Kecepatan Cahaya: 300.000.000 m/s → <b>3 × 10⁸ m/s</b></p>
+                            <p>• Muatan Elektron: 0,00000000000000000016 C → <b>1,6 × 10⁻¹⁹ C</b></p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-6 py-3 border-t border-slate-800 bg-slate-900 flex justify-end">
+                <button onclick="closeMaterialModal()" class="px-5 py-2 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold rounded-xl text-xs transition">
+                    Paham, Siap Main!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GAME ENGINE & LOGIC SCRIPT -->
+    <script>
+        // --- GAME STATE ---
+        let currentLevel = 1;
+        let currentQuestionIndex = 0;
+        let globalScore = 0;
+        let streak = 0;
+        let levelCorrectAnswers = 0;
+        let timerInterval = null;
+        let timeLeft = 60;
+
+        // Level Stars Record
+        const levelStars = { 1: 0, 2: 0, 3: 0, 4: 0 };
+
+        // --- QUESTION BANK ---
+        const questionsData = {
+            1: [ // LEVEL 1: DIMENSI
+                {
+                    q: "Dimensi dari besaran turunan Kecepatan (v = meter / sekon) adalah...",
+                    context: "v = s / t",
+                    diff: "Mudah",
+                    options: ["[L][T]⁻¹", "[M][L]⁻¹", "[L][T]⁻²", "[M][T]⁻¹"],
+                    correct: 0,
+                    exp: "Kecepatan memiliki satuan m/s. Panjang (m) berdimensi [L] dan Waktu (s) berdimensi [T]. Maka dimensi kecepatan adalah [L]/[T] = [L][T]⁻¹."
+                },
+                {
+                    q: "Besaran Gaya (F = m × a) memiliki satuan kg·m/s². Manakah dimensi yang tepat untuk Gaya?",
+                    context: "F = m · a",
+                    diff: "Sedang",
+                    options: ["[M][L][T]⁻¹", "[M][L][T]⁻²", "[M][L]²[T]⁻²", "[M][L]⁻¹[T]⁻²"],
+                    correct: 1,
+                    exp: "Massa = [M], Percepatan = [L][T]⁻². Maka Gaya = Massa × Percepatan = [M][L][T]⁻²."
+                },
+                {
+                    q: "Usaha (W) dirumuskan sebagai Gaya dikali Perpindahan (W = F × s). Dimensi Usaha adalah...",
+                    context: "W = F · s",
+                    diff: "Sedang",
+                    options: ["[M][L][T]⁻²", "[M][L]²[T]⁻²", "[M][L]²[T]⁻¹", "[M][L]⁻²[T]⁻²"],
+                    correct: 1,
+                    exp: "Gaya = [M][L][T]⁻², Perpindahan = [L]. Usaha = [M][L][T]⁻² × [L] = [M][L]²[T]⁻²."
+                },
+                {
+                    q: "Tekanan (P) didefinisikan sebagai Gaya per Luas Permukaan (P = F / A). Manakah analisis dimensi yang benar?",
+                    context: "P = F / A",
+                    diff: "Sulit",
+                    options: ["[M][L]⁻¹[T]⁻²", "[M][L]²[T]⁻²", "[M][L][T]⁻²", "[M][L]⁻²[T]⁻¹"],
+                    correct: 0,
+                    exp: "Gaya = [M][L][T]⁻², Luas = [L]². Tekanan = [M][L][T]⁻² / [L]² = [M][L]⁻¹[T]⁻²."
+                },
+                {
+                    q: "Besaran yang memiliki dimensi [M][L]⁻³ adalah...",
+                    context: "[M][L]⁻³",
+                    diff: "Sedang",
+                    options: ["Momentum", "Massa Jenis", "Daya Listrik", "Energi Kinetik"],
+                    correct: 1,
+                    exp: "[M] adalah massa (kg) dan [L]⁻³ adalah per volume (m⁻³). Jadi kg/m³ merupakan satuan dari Massa Jenis."
+                }
+            ],
+            2: [ // LEVEL 2: ANGKA PENTING
+                {
+                    q: "Berapakah jumlah Angka Penting (AP) dari hasil pengukuran 0,005020 meter?",
+                    context: "0,005020 m",
+                    diff: "Mudah",
+                    options: ["6 AP", "5 AP", "4 AP", "3 AP"],
+                    correct: 2,
+                    exp: "Nol di sebelah kiri angka bukan nol (0,00) BUKAN AP. Angka 5, 0 (di tengah), 2, dan 0 (di belakang koma desimal) adalah AP. Total = 4 AP (5, 0, 2, 0)."
+                },
+                {
+                    q: "Siswa mengukur panjang meja 12,25 cm dan lebar 1,3 cm. Jika kedua panjang ini dijumlahkan, hasil sesuai aturan AP adalah...",
+                    context: "12,25 cm + 1,3 cm = ?",
+                    diff: "Sedang",
+                    options: ["13,55 cm", "13,6 cm", "14,0 cm", "13,5 cm"],
+                    correct: 1,
+                    exp: "Aturan penjumlahan AP: Hasil mengikuti desimal paling sedikit. 12,25 (2 desimal) + 1,3 (1 desimal) = 13,55. Dibulatkan ke 1 desimal menjadi 13,6 cm."
+                },
+                {
+                    q: "Sebuah persegi panjang memiliki panjang 2,5 cm (2 AP) dan lebar 1,20 cm (3 AP). Luas persegi panjang sesuai aturan perkalian AP adalah...",
+                    context: "2,5 cm × 1,20 cm = ?",
+                    diff: "Sedang",
+                    options: ["3,00 cm²", "3,0 cm²", "3 cm²", "3,000 cm²"],
+                    correct: 1,
+                    exp: "Perkalian AP: Hasil mengikuti jumlah AP terkecil. 2,5 (2 AP) × 1,20 (3 AP) = 3,0 cm² (harus 2 AP)."
+                },
+                {
+                    q: "Angka mana di bawah ini yang memiliki tepat 3 Angka Penting?",
+                    context: "Cari nilai dengan 3 AP",
+                    diff: "Mudah",
+                    options: ["0,032", "100,0", "4,05 × 10³", "0,008"],
+                    correct: 2,
+                    exp: "Pada 4,05 × 10³, angka pentingnya hanya dilihat dari angka depan yaitu 4, 0, dan 5 (3 AP). Pangkat eksponen tidak dihitung sebagai AP."
+                },
+                {
+                    q: "Hasil pembagian 8,400 gram dengan 2,0 cm³ sesuai aturan angka penting adalah...",
+                    context: "8,400 / 2,0 = ?",
+                    diff: "Sulit",
+                    options: ["4,200 g/cm³", "4,20 g/cm³", "4,2 g/cm³", "4 g/cm³"],
+                    correct: 2,
+                    exp: "8,400 memiliki 4 AP dan 2,0 memiliki 2 AP. Hasil pembagian harus mengikuti AP terkecil yaitu 2 AP (4,2 g/cm³)."
+                }
+            ],
+            3: [ // LEVEL 3: NOTASI ILMIAH
+                {
+                    q: "Kecepatan merambat cahaya di ruang hampa adalah 300.000.000 m/s. Bentuk notasi ilmiah baku nilai tersebut adalah...",
+                    context: "300.000.000 m/s",
+                    diff: "Mudah",
+                    options: ["3 × 10⁸ m/s", "30 × 10⁷ m/s", "0,3 × 10⁹ m/s", "3 × 10⁻⁸ m/s"],
+                    correct: 0,
+                    exp: "Notasi ilmiah harus berbentuk a × 10ⁿ di mana 1 ≤ a < 10. Angka 300.000.000 diubah menjadi 3 × 10⁸."
+                },
+                {
+                    q: "Massa sebuah elektron yang sangat kecil adalah 0,000000000000000000000000000911 kg. Penulisan notasi ilmiah yang tepat adalah...",
+                    context: "0,000...911 kg",
+                    diff: "Sedang",
+                    options: ["91,1 × 10⁻³² kg", "9,11 × 10⁻³¹ kg", "9,11 × 10³¹ kg", "0,911 × 10⁻³⁰ kg"],
+                    correct: 1,
+                    exp: "Koma digeser ke kanan sebanyak 31 kali hingga didapat nilai a = 9,11. Karena desimal kecil, pangkatnya negatif: 9,11 × 10⁻³¹ kg."
+                },
+                {
+                    q: "Nilai dari (2 × 10⁴) × (3 × 10⁵) jika dihitung menggunakan notasi ilmiah adalah...",
+                    context: "(2 × 10⁴) × (3 × 10⁵)",
+                    diff: "Sedang",
+                    options: ["6 × 10⁹", "6 × 10²⁰", "5 × 10⁹", "6 × 10²"],
+                    correct: 0,
+                    exp: "(2 × 3) × 10⁴⁺⁵ = 6 × 10⁹. Ingat, perkalian dengan basis 10 sama berarti pangkatnya dijumlahkan!"
+                },
+                {
+                    q: "Berdasarkan aturan notasi ilmiah baku, manakah penulisan berikut yang TIDAK valid/salah?",
+                    context: "Validasi a × 10ⁿ",
+                    diff: "Mudah",
+                    options: ["1,5 × 10⁻⁵", "9,99 × 10¹²", "12,5 × 10⁴", "3,0 × 10⁶"],
+                    correct: 2,
+                    exp: "12,5 × 10⁴ tidak valid karena nilai 'a' (12,5) lebih besar dari 10. Penulisan baku yang benar seharusnya 1,25 × 10⁵."
+                },
+                {
+                    q: "Jari-jari bumi diperkirakan sekitar 6,4 × 10⁶ meter. Jika diubah kembali ke bentuk desimal biasa, nilainya adalah...",
+                    context: "6,4 × 10⁶ m",
+                    diff: "Sedang",
+                    options: ["640.000 m", "6.400.000 m", "64.000.000 m", "0,0000064 m"],
+                    correct: 1,
+                    exp: "6,4 × 10⁶ = 6,4 × 1.000.000 = 6.400.000 meter (6,4 juta meter)."
+                }
+            ],
+            4: [ // LEVEL 4: BOSS MIXED CHALLENGE
+                {
+                    q: "Manakah pasangan besaran dan dimensi yang BENAR di bawah ini?",
+                    context: "Cek Pasangan Dimensi",
+                    diff: "Sulit",
+                    options: ["Usaha: [M][L][T]⁻²", "Energi Kinetik: [M][L]²[T]⁻²", "Massa Jenis: [M][L]³", "Tekanan: [M][L]²[T]⁻¹"],
+                    correct: 1,
+                    exp: "Energi Kinetik (E_k = ½ m v²) = [M] × ([L][T]⁻²)² = [M][L]²[T]⁻²."
+                },
+                {
+                    q: "Hasil pengukuran tebal plat besi adalah 0,04050 cm. Berapa jumlah angka pentingnya?",
+                    context: "0,04050 cm",
+                    diff: "Sedang",
+                    options: ["3 AP", "4 AP", "5 AP", "6 AP"],
+                    correct: 1,
+                    exp: "Nol di awal (0,0) tidak dihitung. Angka 4, 0, 5, dan 0 di paling akhir dihitung AP. Total = 4 AP."
+                },
+                {
+                    q: "Konversikan muatan listrik 0,00000000016 Coulomb ke dalam notasi ilmiah standar:",
+                    context: "0,00000000016 C",
+                    diff: "Sedang",
+                    options: ["1,6 × 10⁻¹⁰ C", "1,6 × 10⁻¹¹ C", "16 × 10⁻¹¹ C", "1,6 × 10¹⁰ C"],
+                    correct: 0,
+                    exp: "Koma digeser ke kanan 10 kali hingga menjadi 1,6. Hasilnya 1,6 × 10⁻¹⁰ C."
+                },
+                {
+                    q: "Seorang peneliti menghitung volume kubus dengan rusuk 2,0 cm. Volume kubus menurut aturan Angka Penting adalah...",
+                    context: "V = (2,0 cm)³",
+                    diff: "Sulit",
+                    options: ["8 cm³", "8,0 cm³", "8,00 cm³", "8,000 cm³"],
+                    correct: 1,
+                    exp: "Rusuk 2,0 cm memiliki 2 AP. Maka hasil pangkat tiga V = 2,0 × 2,0 × 2,0 = 8,0 cm³ (harus dipertahankan 2 AP)."
+                },
+                {
+                    q: "Dimensi dari besaran Daya (Daya = Usaha / Waktu) adalah...",
+                    context: "P = W / t",
+                    diff: "Sulit",
+                    options: ["[M][L]²[T]⁻³", "[M][L]²[T]⁻²", "[M][L][T]⁻³", "[M][L]⁻¹[T]⁻²"],
+                    correct: 0,
+                    exp: "Usaha = [M][L]²[T]⁻², Waktu = [T]. Daya = [M][L]²[T]⁻² / [T] = [M][L]²[T]⁻³."
+                }
+            ]
+        };
+
+        // --- AUDIO SYNTHESIZER (Web Audio API for SFX) ---
+        const playSound = (type) => {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.15);
+                    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.3);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, ctx.currentTime);
+                    osc.frequency.setValueAtTime(110, ctx.currentTime + 0.1);
+                    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.25);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.25);
+                }
+            } catch (e) {}
+        };
+
+        // --- NAVIGATION & SCREEN CONTROL ---
+        function showScreen(screenId) {
+            document.getElementById('screen-main-menu').classList.add('hidden');
+            document.getElementById('screen-gameplay').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+
+            document.getElementById(screenId).classList.remove('hidden');
+
+            if (screenId === 'screen-main-menu' && timerInterval) {
+                clearInterval(timerInterval);
+            }
+        }
+
+        // --- LEVEL INITIALIZATION ---
+        function startLevel(lvl) {
+            currentLevel = lvl;
+            currentQuestionIndex = 0;
+            levelCorrectAnswers = 0;
+            streak = 0;
+            
+            const titles = {
+                1: "Master Dimensi Fisika",
+                2: "Detektif Angka Penting",
+                3: "Lab Notasi Ilmiah",
+                4: "Ujian Penyelamatan Lab (Boss)"
+            };
+            const badges = {
+                1: "LEVEL 1",
+                2: "LEVEL 2",
+                3: "LEVEL 3",
+                4: "LEVEL UJIAN"
+            };
+
+            document.getElementById('game-level-title').innerText = titles[lvl];
+            document.getElementById('game-level-badge').innerText = badges[lvl];
+            document.getElementById('total-q-num').innerText = questionsData[lvl].length;
+            document.getElementById('streak-count').innerText = "0";
+
+            const timerBox = document.getElementById('timer-box');
+            if (lvl === 4) {
+                timerBox.classList.remove('hidden');
+                timeLeft = 75;
+                document.getElementById('timer-count').innerText = `${timeLeft}s`;
+                if (timerInterval) clearInterval(timerInterval);
+                timerInterval = setInterval(() => {
+                    timeLeft--;
+                    document.getElementById('timer-count').innerText = `${timeLeft}s`;
+                    if (timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        endLevel();
+                    }
+                }, 1000);
+            } else {
+                timerBox.classList.add('hidden');
+                if (timerInterval) clearInterval(timerInterval);
+            }
+
+            showScreen('screen-gameplay');
+            loadQuestion();
+        }
+
+        // --- LOAD QUESTION ---
+        function loadQuestion() {
+            const levelQuestions = questionsData[currentLevel];
+            const q = levelQuestions[currentQuestionIndex];
+
+            document.getElementById('current-q-num').innerText = currentQuestionIndex + 1;
+            const progressPercent = ((currentQuestionIndex) / levelQuestions.length) * 100;
+            document.getElementById('progress-bar-fill').style.width = `${progressPercent}%`;
+
+            document.getElementById('feedback-card').classList.add('hidden');
+            document.getElementById('question-text').innerText = q.q;
+            document.getElementById('question-difficulty').innerHTML = `<i class="fa-solid fa-signal text-amber-400"></i> ${q.diff}`;
+
+            const contextBox = document.getElementById('question-context-box');
+            if (q.context) {
+                contextBox.classList.remove('hidden');
+                contextBox.innerText = q.context;
+            } else {
+                contextBox.classList.add('hidden');
+            }
+
+            const cats = { 1: "Analisis Dimensi", 2: "Angka Penting & Presisi", 3: "Eksponen Notasi Ilmiah", 4: "Evaluasi Campuran" };
+            document.getElementById('question-category').innerText = cats[currentLevel];
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = `option-btn w-full p-4 rounded-2xl bg-slate-700/60 hover:bg-slate-700 border border-slate-600/60 hover:border-cyan-400 text-left text-sm md:text-base font-semibold text-white transition flex items-center justify-between group`;
+                btn.onclick = () => checkAnswer(index);
+                btn.innerHTML = `
+                    <span class="flex items-center gap-3">
+                        <span class="w-7 h-7 rounded-lg bg-slate-800 text-cyan-400 flex items-center justify-center text-xs font-extrabold group-hover:bg-cyan-500 group-hover:text-slate-950 transition">
+                            ${String.fromCharCode(65 + index)}
+                        </span>
+                        <span>${opt}</span>
+                    </span>
+                    <i class="fa-regular fa-circle text-slate-500 group-hover:text-cyan-400 transition"></i>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        // --- CHECK ANSWER ---
+        function checkAnswer(selectedIndex) {
+            const levelQuestions = questionsData[currentLevel];
+            const q = levelQuestions[currentQuestionIndex];
+            const optionBtns = document.querySelectorAll('.option-btn');
+
+            optionBtns.forEach(btn => btn.onclick = null);
+
+            const feedbackCard = document.getElementById('feedback-card');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackExp = document.getElementById('feedback-explanation');
+
+            if (selectedIndex === q.correct) {
+                playSound('correct');
+                levelCorrectAnswers++;
+                streak++;
+                globalScore += 20 + (streak * 5);
+                document.getElementById('global-score').innerText = globalScore;
+                document.getElementById('streak-count').innerText = streak;
+
+                optionBtns[selectedIndex].className = "w-full p-4 rounded-2xl bg-emerald-950/80 border-2 border-emerald-500 text-emerald-200 text-left text-sm md:text-base font-semibold transition flex items-center justify-between";
+                optionBtns[selectedIndex].querySelector('i').className = "fa-solid fa-circle-check text-emerald-400 text-lg";
+
+                feedbackCard.className = "rounded-2xl p-4 border bg-emerald-950/60 border-emerald-500/50 space-y-2 block";
+                feedbackTitle.className = "flex items-center gap-2 font-bold text-emerald-400 text-base";
+                feedbackTitle.innerHTML = `<i class="fa-solid fa-circle-check"></i> Jawaban Tepat! (+${20 + (streak * 5)} XP)`;
+
+            } else {
+                playSound('wrong');
+                streak = 0;
+                document.getElementById('streak-count').innerText = "0";
+
+                optionBtns[selectedIndex].className = "w-full p-4 rounded-2xl bg-red-950/80 border-2 border-red-500 text-red-200 text-left text-sm md:text-base font-semibold transition flex items-center justify-between";
+                optionBtns[selectedIndex].querySelector('i').className = "fa-solid fa-circle-xmark text-red-400 text-lg";
+
+                optionBtns[q.correct].className = "w-full p-4 rounded-2xl bg-emerald-950/60 border-2 border-emerald-500/80 text-emerald-200 text-left text-sm md:text-base font-semibold transition flex items-center justify-between";
+
+                feedbackCard.className = "rounded-2xl p-4 border bg-red-950/60 border-red-500/50 space-y-2 block";
+                feedbackTitle.className = "flex items-center gap-2 font-bold text-red-400 text-base";
+                feedbackTitle.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Kurang Tepat!`;
+            }
+
+            feedbackExp.innerText = q.exp;
+        }
+
+        // --- NEXT QUESTION / END LEVEL ---
+        function nextQuestion() {
+            const levelQuestions = questionsData[currentLevel];
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < levelQuestions.length) {
+                loadQuestion();
+            } else {
+                endLevel();
+            }
+        }
+
+        function endLevel() {
+            if (timerInterval) clearInterval(timerInterval);
+
+            const totalQ = questionsData[currentLevel].length;
+            const accuracy = Math.round((levelCorrectAnswers / totalQ) * 100);
+
+            let starsEarned = 1;
+            if (accuracy >= 80) starsEarned = 3;
+            else if (accuracy >= 60) starsEarned = 2;
+
+            levelStars[currentLevel] = Math.max(levelStars[currentLevel], starsEarned);
+            updateMainScreenStars();
+
+            document.getElementById('result-accuracy').innerText = `${accuracy}% (${levelCorrectAnswers}/${totalQ})`;
+            document.getElementById('result-xp').innerText = `+${levelCorrectAnswers * 20} XP`;
+
+            const starContainer = document.getElementById('result-stars');
+            starContainer.innerHTML = '';
+            for (let i = 1; i <= 3; i++) {
+                if (i <= starsEarned) {
+                    starContainer.innerHTML += `<i class="fa-solid fa-star text-amber-400"></i>`;
+                } else {
+                    starContainer.innerHTML += `<i class="fa-regular fa-star text-slate-600"></i>`;
+                }
+            }
+
+            showScreen('screen-result');
+        }
+
+        function retryLevel() {
+            startLevel(currentLevel);
+        }
+
+        function updateMainScreenStars() {
+            for (let lvl = 1; lvl <= 3; lvl++) {
+                const count = levelStars[lvl];
+                const elem = document.getElementById(`star-lvl-${lvl}`);
+                if (elem) {
+                    let html = '';
+                    for (let i = 1; i <= 3; i++) {
+                        html += i <= count ? `<i class="fa-solid fa-star"></i>` : `<i class="fa-regular fa-star"></i>`;
+                    }
+                    elem.innerHTML = html;
+                }
+            }
+        }
+
+        // --- MATERIAL MODAL CONTROL ---
+        function openMaterialModal() {
+            document.getElementById('material-modal').classList.remove('hidden');
+        }
+
+        function closeMaterialModal() {
+            document.getElementById('material-modal').classList.add('hidden');
+        }
+
+        function switchMaterialTab(tabId) {
+            document.getElementById('tab-dimensi').classList.add('hidden');
+            document.getElementById('tab-ap').classList.add('hidden');
+            document.getElementById('tab-notasi').classList.add('hidden');
+
+            document.getElementById('btn-tab-dimensi').className = 'py-3 px-4 text-slate-400 hover:text-white transition';
+            document.getElementById('btn-tab-ap').className = 'py-3 px-4 text-slate-400 hover:text-white transition';
+            document.getElementById('btn-tab-notasi').className = 'py-3 px-4 text-slate-400 hover:text-white transition';
+
+            document.getElementById(tabId).classList.remove('hidden');
+
+            if (tabId === 'tab-dimensi') {
+                document.getElementById('btn-tab-dimensi').className = 'py-3 px-4 text-cyan-400 border-b-2 border-cyan-400 transition';
+            } else if (tabId === 'tab-ap') {
+                document.getElementById('btn-tab-ap').className = 'py-3 px-4 text-emerald-400 border-b-2 border-emerald-400 transition';
+            } else if (tabId === 'tab-notasi') {
+                document.getElementById('btn-tab-notasi').className = 'py-3 px-4 text-purple-400 border-b-2 border-purple-400 transition';
+            }
+        }
+    </script>
+</body>
+</html>
